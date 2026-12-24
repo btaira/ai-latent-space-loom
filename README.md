@@ -16,7 +16,7 @@ An interactive, single-file educational sandbox that visualizes how transformer 
 - **Shannon Entropy Telemetry:** Hover or click any token to pin its arcs and inspect its entropy and probability distribution.
 - **2D Embedding Constellation:** Synchronized visualization showing how tokens cluster in latent space.
 - **Explanation Bubbles (`?`):** Built-in popovers explaining every control, metric, and panel (with a header **Show Hints / Hide Hints** toggle).
-- **Deep Dive Cards:** Four short explanations: why models have many heads, how to read the arcs, other attention diagrams, and what red vs. blue means.
+- **Inline Explanations:** Short notes inside the card each one describes: why models have many heads, how to read the arcs, how to read the entropy numbers, other attention diagrams, and what red vs. blue means.
 - **JSON Snapshot Export:** One-click copy of the current token-attention state.
 
 ## Running Locally
