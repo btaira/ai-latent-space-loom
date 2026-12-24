@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latent Space Loom — Field Guide to Attention &amp; Entropy</title>
+    <style>
+        /* =====================================================================
+           BRENT INFOGRAPHIC SKILL v2.0 — Watercolor & Ink Field Guide System
+           Zero external dependencies, warm paper, navy ink, pastel panels
+           ===================================================================== */
+        :root {
+            --paper: #FFFDF7;
+            --paper-soft: #FAF7EE;
+            --ink: #101B45;
+            --ink-soft: #2C3A6E;
+            --ink-muted: #52608C;
+            --yellow: #FFE34D;
+            --sky: #BFE9FD;
+            --mint: #C9F0CB;
+            --gold: #FFE3A0;
+            --coral: #F9BFC0;
+            --lavender: #E1D6FA;
+            --electric: #287FD0;
+            --leaf: #159447;
+            --crimson: #D9534F;
+            --violet: #7B61FF;
+            --ochre: #C98A0A;
+
+            --font-display: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+            --ink-border: 2px solid var(--ink);
+            --ink-shadow: 3px 3px 0 var(--ink);
+            --ink-shadow-sm: 2px 2px 0 var(--ink);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background-color: var(--paper);
+            background-image:
+                radial-gradient(rgba(16, 27, 69, 0.08) 1px, transparent 1px),
+                linear-gradient(rgba(40, 127, 208, 0.03) 1px, transparent 1px);
+            background-size: 22px 22px, 100% 44px;
+            color: var(--ink);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono { font-family: var(--font-mono); }
+
+        /* Hand-drawn yellow marker stroke behind key phrases */
+        .marker {
+            background: linear-gradient(104deg, rgba(255, 227, 77, 0) 0.9%, rgba(255, 227, 77, 0.95) 2.4%, rgba(255, 227, 77, 0.88) 96%, rgba(255, 227, 77, 0) 99%);
+            padding: 0 6px;
+            border-radius: 4px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+
+        /* Blue brush underline */
+        .brush-underline {
+            border-bottom: 3px solid var(--electric);
+            padding-bottom: 2px;
+        }
+
+        /* App Shell */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 1460px;
+            margin: 0 auto;
+            padding: 16px 18px 22px;
+            gap: 14px;
+        }
+
+        /* Header Card */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 18px;
+            background: var(--paper);
+            border: var(--ink-border);
+            border-radius: 14px;
+            box-shadow: var(--ink-shadow);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: var(--ink-border);
+            background: var(--yellow);
+            box-shadow: var(--ink-shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-family: var(--font-display);
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+            line-height: 1.15;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .brand-sub {
+            font-family: var(--font-sans);
+            font-size: 12px;
+            color: var(--ink-muted);
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons — Tactile Ink & Pastel Cards */
+        .btn {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1.8px solid var(--ink);
+            background: var(--paper);
+            color: var(--ink);
+            box-shadow: var(--ink-shadow-sm);
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: var(--paper-soft);
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0 var(--ink);
+        }
+
+        .btn:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0 var(--ink);
+        }
+
+        .btn.active-yellow { background: var(--yellow); }
+        .btn.active-electric { background: var(--sky); border-color: var(--ink); border-bottom: 3.5px solid var(--electric); }
+        .btn.active-mint { background: var(--mint); border-bottom: 3.5px solid var(--leaf); }
+        .btn.active-lavender { background: var(--lavender); border-bottom: 3.5px solid var(--violet); }
+        .btn.active-gold { background: var(--gold); border-bottom: 3.5px solid var(--ochre); }
+        .btn.active-coral { background: var(--coral); border-bottom: 3.5px solid var(--crimson); }
+
+        .btn-export {
+            background: var(--mint);
+            color: var(--ink);
+        }
+        .btn-export:hover {
+            background: #b7eab9;
+        }
+
+        /* Prompt & Head Toolbar */
+        .toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            padding: 13px 16px;
+            background: var(--paper);
+            border: var(--ink-border);
+            border-radius: 14px;
+            box-shadow: var(--ink-shadow);
+        }
+
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .sketch-divider {
+            height: 0;
+            border: none;
+            border-top: 1.5px dashed rgba(16, 27, 69, 0.25);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .group-label {
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-right: 4px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .prompt-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 240px;
+            max-width: 520px;
+        }
+
+        .prompt-input {
+            width: 100%;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1.8px solid var(--ink);
+            background: #ffffff;
+            color: var(--ink);
+            outline: none;
+            box-shadow: inset 2px 2px 0 rgba(16, 27, 69, 0.06);
+        }
+
+        .prompt-input:focus {
+            border-color: var(--electric);
+            background: #FEFEF5;
+        }
+
+        /* Sliders */
+        .sliders-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .slider-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .slider-control span.val {
+            min-width: 40px;
+            text-align: center;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--gold);
+            border: 1.5px solid var(--ink);
+            color: var(--ink);
+            font-size: 11px;
+        }
+
+        .slider-control span.val.coral-val {
+            background: var(--coral);
+        }
+
+        input[type="range"].loom-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 112px;
+            height: 6px;
+            border-radius: 99px;
+            background: var(--sky);
+            border: 1.5px solid var(--ink);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"].loom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--electric);
+            border: 2px solid var(--ink);
+            box-shadow: 1px 1px 0 var(--ink);
+            cursor: pointer;
+        }
+
+        input[type="range"].loom-slider.coral-slider {
+            background: var(--coral);
+        }
+
+        input[type="range"].loom-slider.coral-slider::-webkit-slider-thumb {
+            background: var(--crimson);
+        }
+
+        /* Main Workspace Grid */
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 14px;
+            flex: 1;
+            min-height: 470px;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--paper);
+            border: var(--ink-border);
+            border-radius: 14px;
+            box-shadow: var(--ink-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 14px;
+            border-bottom: var(--ink-border);
+            font-family: var(--font-display);
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+            background: var(--sky);
+        }
+
+        .panel-head.mint-head { background: var(--mint); }
+        .panel-head.gold-head { background: var(--gold); }
+        .panel-head.lavender-head { background: var(--lavender); }
+
+        .panel-head .badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 99px;
+            background: var(--paper);
+            color: var(--ink);
+            border: 1.5px solid var(--ink);
+            white-space: nowrap;
+        }
+
+        /* Left Column: Arc Canvas + Token Inspector Strip */
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .arc-canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 318px;
+            background-color: var(--paper);
+            background-image: radial-gradient(rgba(40, 127, 208, 0.08) 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+
+        #arcCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .canvas-hint {
+            position: absolute;
+            top: 10px;
+            left: 14px;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--ink);
+            pointer-events: none;
+            background: var(--yellow);
+            padding: 3px 9px;
+            border-radius: 7px;
+            border: 1.5px solid var(--ink);
+            box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        /* Token Inspector Row */
+        .inspector-grid {
+            display: grid;
+            grid-template-columns: 205px 1fr 1.1fr;
+            gap: 12px;
+            padding: 14px;
+            background: var(--paper);
+        }
+
+        @media (max-width: 780px) {
+            .inspector-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            border: 1.8px solid var(--ink);
+            border-radius: 11px;
+            padding: 12px;
+            box-shadow: var(--ink-shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 9px;
+        }
+
+        .stat-card.coral-tint {
+            background: #FFF6F6;
+        }
+
+        .stat-card.mint-tint {
+            background: #F6FCF6;
+        }
+
+        .stat-card.sky-tint {
+            background: #F5FBFF;
+        }
+
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-soft);
+            display: flex;
+            align-items: center;
+        }
+
+        .entropy-readout {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.05;
+        }
+
+        .entropy-status {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 99px;
+            border: 1.5px solid var(--ink);
+            background: var(--mint);
+            color: var(--ink);
+            margin-top: 4px;
+        }
+
+        .entropy-status.high {
+            background: var(--coral);
+        }
+
+        .entropy-bar-track {
+            width: 100%;
+            height: 9px;
+            border-radius: 99px;
+            background: var(--paper-soft);
+            border: 1.5px solid var(--ink);
+            overflow: hidden;
+        }
+
+        .entropy-bar-fill {
+            height: 100%;
+            width: 40%;
+            background: linear-gradient(90deg, var(--leaf), var(--yellow), var(--crimson));
+            border-radius: 99px;
+            transition: width 0.2s ease;
+        }
+
+        /* Top-3 Targets & Mini Bar Chart */
+        .target-list, .prob-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .bar-row {
+            display: grid;
+            grid-template-columns: 78px 1fr 48px;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .bar-tok {
+            color: var(--ink);
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bar-track {
+            height: 9px;
+            border-radius: 99px;
+            background: var(--paper-soft);
+            border: 1.5px solid var(--ink);
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.18s ease;
+        }
+
+        .bar-val {
+            text-align: right;
+            color: var(--ink-soft);
+            font-weight: 700;
+            font-size: 10.5px;
+        }
+
+        /* Right Column: 2D Embedding Constellation */
+        .constellation-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 310px;
+            background-color: var(--paper);
+            background-image:
+                radial-gradient(rgba(123, 97, 255, 0.08) 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+        }
+
+        #constellationCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 14px;
+            border-top: var(--ink-border);
+            background: var(--lavender);
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            border: 1.5px solid var(--ink);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 9px 14px;
+            border-radius: 10px;
+            background: var(--mint);
+            border: var(--ink-border);
+            color: var(--ink);
+            box-shadow: var(--ink-shadow);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: all 0.24s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =====================================================================
+           CONCEPT CALLOUT CARD — Brent Infographic Skill v2.0 Field Guide Style
+           ===================================================================== */
+        .meaning-card {
+            background: #FFFDF7;
+            border: 2px solid #101B45;
+            border-radius: 16px;
+            box-shadow: 4px 4px 0 #101B45;
+            padding: 16px 20px;
+            color: #101B45;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .meaning-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .meaning-title {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: #101B45;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .marker-highlight {
+            background: linear-gradient(180deg, transparent 52%, #FFE34D 52%, #FFE34D 92%, transparent 92%);
+            padding: 0 4px;
+            border-radius: 3px;
+        }
+
+        .meaning-intro {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #101B45;
+            opacity: 0.9;
+        }
+
+        .meaning-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 760px) {
+            .meaning-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .meaning-subpanel {
+            border: 1.8px solid #101B45;
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 2.5px 2.5px 0 #101B45;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .meaning-subpanel.lavender {
+            background: #E1D6FA;
+        }
+
+        .meaning-subpanel.skyblue {
+            background: #BFE9FD;
+        }
+
+        .meaning-badge-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 10px;
+            border: 1.6px solid #101B45;
+            background: #FFFDF7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 2px 2px 0 #101B45;
+        }
+
+        .meaning-subpanel h3 {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #101B45;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meaning-pill {
+            font-family: var(--font-mono);
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 2px 6px;
+            border-radius: 99px;
+            border: 1.2px solid #101B45;
+            background: #FFFDF7;
+            color: #101B45;
+        }
+
+        .meaning-subpanel p {
+            font-size: 12.5px;
+            line-height: 1.48;
+            color: #101B45;
+        }
+
+        .meaning-takeaway {
+            background: #FFE34D;
+            border: 1.8px solid #101B45;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: #101B45;
+            font-weight: 500;
+            box-shadow: 2px 2px 0 #101B45;
+        }
+
+        .meaning-takeaway strong {
+            font-weight: 800;
+        }
+
+        /* =====================================================================
+           EXPLANATION BUBBLES / INFO BADGES
+           ===================================================================== */
+        .info-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 17px;
+            height: 17px;
+            min-width: 17px;
+            border-radius: 50%;
+            border: 1.6px solid var(--ink);
+            background: var(--sky);
+            color: var(--ink);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1;
+            cursor: help;
+            padding: 0;
+            margin-left: 5px;
+            vertical-align: middle;
+            transition: transform 0.12s ease, background 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .info-badge:hover,
+        .info-badge:focus-visible,
+        .info-badge.active {
+            background: var(--yellow);
+            transform: scale(1.12);
+            outline: none;
+        }
+
+        body.hints-hidden .info-badge {
+            display: none !important;
+        }
+
+        .loom-popover {
+            position: fixed;
+            z-index: 120;
+            max-width: 285px;
+            padding: 11px 13px;
+            border-radius: 11px;
+            background: var(--sky);
+            border: var(--ink-border);
+            box-shadow: var(--ink-shadow);
+            color: var(--ink);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            line-height: 1.48;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(4px) scale(0.98);
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+
+        .loom-popover.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .loom-popover-title {
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 4px;
+            border-bottom: 2px solid var(--electric);
+            padding-bottom: 2px;
+        }
+
+        .loom-popover-arrow {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--sky);
+            border-left: 2px solid var(--ink);
+            border-top: 2px solid var(--ink);
+            transform: rotate(45deg);
+        }
+
+        .loom-popover[data-placement="bottom"] .loom-popover-arrow {
+            top: -6px;
+            transform: rotate(45deg);
+        }
+
+        .loom-popover[data-placement="top"] .loom-popover-arrow {
+            bottom: -6px;
+            transform: rotate(225deg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell">
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#101B45" stroke-width="2.2" stroke-linecap="round">
+                        <circle cx="5" cy="18" r="2.3" fill="#287FD0"></circle>
+                        <circle cx="19" cy="18" r="2.3" fill="#159447"></circle>
+                        <circle cx="12" cy="6" r="2.5" fill="#D9534F"></circle>
+                        <path d="M5 15.6C5 9.8 12 9.8 12 8.5" stroke="#101B45"></path>
+                        <path d="M19 15.6C19 9.8 12 9.8 12 8.5" stroke="#101B45"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">
+                        <span>Latent Space <span class="marker">Loom</span></span>
+                        <button type="button" class="info-badge" data-help="brand" aria-label="About Latent Space Loom">?</button>
+                    </div>
+                    <div class="brand-sub">
+                        <span class="brush-underline">Illustrated Field Guide</span> &bull; Interactive Attention &amp; Entropy Sandbox
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button id="toggleHintsBtn" class="btn active-yellow" type="button">Show Hints</button>
+                <button id="unpinBtn" class="btn active-coral" style="display: none;">Unpin Token</button>
+                <button id="exportJsonBtn" class="btn btn-export" type="button">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copy JSON State
+                </button>
+                <button type="button" class="info-badge" data-help="export" aria-label="About Copy JSON State">?</button>
+            </div>
+        </header>
+
+        <!-- Illustrated Concept Callout: What does "Latent Space Loom" mean? -->
+        <section class="meaning-card" aria-label="What does Latent Space Loom mean?">
+            <div class="meaning-header">
+                <h2 class="meaning-title">
+                    <span class="marker-highlight">What does &ldquo;Latent Space Loom&rdquo; mean?</span>
+                </h2>
+                <span class="meaning-pill" style="background: #C9F0CB;">Field Guide Note</span>
+            </div>
+            <p class="meaning-intro">
+                A poetic metaphor pairing two ideas from AI and textiles to describe what this sandbox visualizes:
+            </p>
+            <div class="meaning-grid">
+                <div class="meaning-subpanel lavender">
+                    <div class="meaning-badge-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#101B45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="6" cy="7" r="2.1" fill="#E1D6FA"></circle>
+                            <circle cx="17" cy="6" r="1.8" fill="#287FD0"></circle>
+                            <circle cx="12" cy="14" r="2.4" fill="#C9F0CB"></circle>
+                            <circle cx="19" cy="17" r="1.7" fill="#FFE34D"></circle>
+                            <line x1="7.8" y1="8.2" x2="10.2" y2="12.1"></line>
+                            <line x1="15.8" y1="7.5" x2="13.4" y2="12.0"></line>
+                            <line x1="14.2" y1="14.8" x2="17.4" y2="16.2"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Latent Space <span class="meaning-pill">Map</span></h3>
+                        <p>
+                            The hidden, high-dimensional mathematical &ldquo;map&rdquo; inside a neural network where concepts, words, and tokens live as coordinates (embeddings). Words with related meanings cluster closer together in this space&mdash;which is what the <strong>2D Embedding Constellation</strong> represents.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="meaning-subpanel skyblue">
+                    <div class="meaning-badge-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#101B45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="19" x2="21" y2="19"></line>
+                            <circle cx="5" cy="19" r="1.6" fill="#287FD0"></circle>
+                            <circle cx="12" cy="19" r="1.6" fill="#159447"></circle>
+                            <circle cx="19" cy="19" r="1.6" fill="#FFE34D"></circle>
+                            <path d="M5 17.4C5 6 19 6 19 17.4" stroke="#287FD0"></path>
+                            <path d="M5 17.4C5 10.5 12 10.5 12 17.4" stroke="#159447"></path>
+                            <path d="M12 17.4C12 11.5 19 11.5 19 17.4" stroke="#101B45"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Loom <span class="meaning-pill">Weave</span></h3>
+                        <p>
+                            A weaving machine that pulls threads together to form a pattern. In a transformer model, <strong>self-attention</strong> works much the same way&mdash;it stretches weighted &ldquo;threads&rdquo; (shown as the curved B&eacute;zier arcs) between tokens to weave context and meaning across a sentence.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="meaning-takeaway">
+                <strong>Takeaway:</strong> Put together, a <em>Latent Space Loom</em> is a visual metaphor for how an AI model pulls threads of attention across its hidden map of word meanings to turn separate tokens into a coherent thought.
+            </div>
+        </section>
+
+        <!-- Prompt & Multi-Head Toolbar -->
+        <section class="toolbar">
+            <div class="toolbar-row">
+                <div class="btn-group">
+                    <span class="group-label">
+                        Prompts:
+                        <button type="button" class="info-badge" data-help="prompts" aria-label="About Prompt Presets and Custom Input">?</button>
+                    </span>
+                    <button class="btn prompt-btn active-gold" data-prompt="garden">Garden-Path</button>
+                    <button class="btn prompt-btn" data-prompt="python">Python Recursion</button>
+                    <button class="btn prompt-btn" data-prompt="poetry">Poetry Line</button>
+                    <button class="btn prompt-btn" data-prompt="holiday">Holiday Toast</button>
+                </div>
+
+                <div class="prompt-input-wrap">
+                    <input id="customPromptInput" class="prompt-input" type="text" maxlength="140" placeholder="Type up to 16 tokens & press Enter...">
+                    <button id="applyPromptBtn" class="btn active-yellow" type="button">Tokenize</button>
+                </div>
+            </div>
+
+            <hr class="sketch-divider">
+
+            <div class="toolbar-row">
+                <div class="btn-group">
+                    <span class="group-label">Head:</span>
+                    <button class="btn head-btn active-mint" data-head="syntax" type="button">
+                        H0: Syntax / Pos
+                        <span role="button" tabindex="0" class="info-badge" data-help="head-syntax" aria-label="About H0 Syntax Head">?</span>
+                    </button>
+                    <button class="btn head-btn" data-head="semantic" type="button">
+                        H1: Semantic Echo
+                        <span role="button" tabindex="0" class="info-badge" data-help="head-semantic" aria-label="About H1 Semantic Echo Head">?</span>
+                    </button>
+                    <button class="btn head-btn" data-head="longrange" type="button">
+                        H2: Long-Range Ref
+                        <span role="button" tabindex="0" class="info-badge" data-help="head-longrange" aria-label="About H2 Long-Range Ref Head">?</span>
+                    </button>
+                    <button class="btn head-btn" data-head="next" type="button">
+                        H3: Next-Token Focus
+                        <span role="button" tabindex="0" class="info-badge" data-help="head-next" aria-label="About H3 Next-Token Focus Head">?</span>
+                    </button>
+                </div>
+
+                <div class="sliders-wrap">
+                    <label class="slider-control">
+                        <span style="display:inline-flex; align-items:center;">
+                            Temp (&tau;)
+                            <button type="button" class="info-badge" data-help="temp" aria-label="About Softmax Temperature">?</button>
+                        </span>
+                        <input id="tempSlider" type="range" min="0.1" max="2.5" step="0.05" value="1.0" class="loom-slider">
+                        <span id="tempVal" class="val">1.00</span>
+                    </label>
+                    <label class="slider-control">
+                        <span style="display:inline-flex; align-items:center;">
+                            Decay
+                            <button type="button" class="info-badge" data-help="decay" aria-label="About Context Decay">?</button>
+                        </span>
+                        <input id="decaySlider" type="range" min="0.0" max="1.0" step="0.05" value="0.25" class="loom-slider coral-slider">
+                        <span id="decayVal" class="val coral-val">0.25</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Left: Attention Arc Canvas + Inspector -->
+            <div class="left-col">
+                <section class="panel">
+                    <div class="panel-head">
+                        <span style="display:inline-flex; align-items:center;">
+                            <span class="marker">Self-Attention Arcs</span> &nbsp;(Bézier Weight Diagram)
+                            <button type="button" class="info-badge" data-help="arcs" aria-label="About Bézier Attention Arcs Canvas">?</button>
+                        </span>
+                        <span style="display:inline-flex; align-items:center; gap:6px;">
+                            <span id="headBadge" class="badge">H0: SYNTAX / POS</span>
+                            <button type="button" class="info-badge" data-help="tokens" aria-label="About Token Strip and Pinning">?</button>
+                        </span>
+                    </div>
+                    <div class="arc-canvas-wrap">
+                        <div class="canvas-hint" id="canvasHint">Hover to inspect &bull; Click any token to pin</div>
+                        <canvas id="arcCanvas"></canvas>
+                    </div>
+                </section>
+
+                <!-- Hover & Pin Inspector -->
+                <section class="panel">
+                    <div class="panel-head gold-head">
+                        <span>Token Telemetry &amp; Entropy Readout</span>
+                        <span id="focusTokenBadge" class="badge">FOCUS: —</span>
+                    </div>
+                    <div class="inspector-grid">
+                        <!-- Shannon Entropy Gauge -->
+                        <div class="stat-card coral-tint">
+                            <div>
+                                <div class="stat-label">
+                                    Attention Entropy
+                                    <button type="button" class="info-badge" data-help="entropy" aria-label="About Shannon Entropy">?</button>
+                                </div>
+                                <div class="entropy-readout" id="entropyValue">0.00 <span style="font-size: 13px; color: var(--ink-muted); font-family: var(--font-mono);">bits</span></div>
+                                <span id="entropyStatus" class="entropy-status">Focused</span>
+                            </div>
+                            <div>
+                                <div class="entropy-bar-track">
+                                    <div id="entropyBar" class="entropy-bar-fill"></div>
+                                </div>
+                                <div class="mono" style="display:flex; justify-content:space-between; font-size:9.5px; font-weight:700; color:var(--ink-muted); margin-top:5px;">
+                                    <span>Peaky (0)</span>
+                                    <span id="maxEntropyLabel">Max: —</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top-3 Attended Targets -->
+                        <div class="stat-card mint-tint">
+                            <div class="stat-label">
+                                Top-3 Attended Targets
+                                <button type="button" class="info-badge" data-help="probs" aria-label="About Attention Weights and Probability Distribution">?</button>
+                            </div>
+                            <div id="topTargetsList" class="target-list"></div>
+                        </div>
+
+                        <!-- Mini Next-Token Probability Bar Chart -->
+                        <div class="stat-card sky-tint">
+                            <div class="stat-label">
+                                Next-Token Distribution (&tau; = <span id="distTempLabel">1.00</span>)
+                                <button type="button" class="info-badge" data-help="probs" aria-label="About Softmax Probability Distribution">?</button>
+                            </div>
+                            <div id="nextTokenBars" class="prob-bars"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right: 2D Embedding Constellation -->
+            <section class="panel">
+                <div class="panel-head lavender-head">
+                    <span style="display:inline-flex; align-items:center;">
+                        Embedding Constellation (2D)
+                        <button type="button" class="info-badge" data-help="constellation" aria-label="About 2D Embedding Constellation">?</button>
+                    </span>
+                    <span class="badge">COSINE PCA</span>
+                </div>
+                <div class="constellation-wrap">
+                    <canvas id="constellationCanvas"></canvas>
+                </div>
+                <div class="legend-row">
+                    <div class="legend-item"><span class="legend-dot" style="background: #159447;"></span>Syntax</div>
+                    <div class="legend-item"><span class="legend-dot" style="background: #7B61FF;"></span>Semantic</div>
+                    <div class="legend-item"><span class="legend-dot" style="background: #D9534F;"></span>Long-Range</div>
+                    <div class="legend-item"><span class="legend-dot" style="background: #287FD0;"></span>Next-Token</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast">Copied token-attention JSON to clipboard!</div>
+
+    <!-- Shared Floating Explanation Popover -->
+    <div id="loomPopover" class="loom-popover" role="tooltip" aria-hidden="true">
+        <div class="loom-popover-title" id="popoverTitle"></div>
+        <div id="popoverBody"></div>
+        <div class="loom-popover-arrow" id="popoverArrow"></div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. PRE-LOADED PROMPTS & SATURATED WATERCOLOR HEAD PALETTE
+           ===================================================================== */
+        const PROMPTS = {
+            garden: "The old man the boat because the storm broke the mast",
+            python: "def fib(n): return n if n < 2 else fib(n-1) + fib(n-2)",
+            poetry: "We are the dreamers of light woven through quiet silicon snow",
+            holiday: "Raise a glass to warm tokens, crisp gradients, and quiet winter nights"
+        };
+
+        const HEAD_META = {
+            syntax:    { label: 'H0: SYNTAX / POS',   color: '#159447', rgb: [21, 148, 71],   btnClass: 'active-mint' },
+            semantic:  { label: 'H1: SEMANTIC ECHO',  color: '#7B61FF', rgb: [123, 97, 255],  btnClass: 'active-lavender' },
+            longrange: { label: 'H2: LONG-RANGE REF', color: '#D9534F', rgb: [217, 83, 79],   btnClass: 'active-coral' },
+            next:      { label: 'H3: NEXT-TOKEN',     color: '#287FD0', rgb: [40, 127, 208],  btnClass: 'active-electric' }
+        };
+
+        const STOPWORDS = new Set(['the','a','an','of','to','in','on','at','is','are','if','for','and','or','we','through']);
+        const CODE_KEYWORDS = new Set(['def','return','if','else','for','while','in','not','lambda','fib','n']);
+
+        function tokenize(text) {
+            const raw = text.trim().split(/\s+/).filter(Boolean).slice(0, 16);
+            return raw.length ? raw : ['<bos>'];
+        }
+
+        function hashStr(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0) / 4294967295;
+        }
+
+        function cleanWord(tok) {
+            return tok.toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        /* =====================================================================
+           2. APPLICATION STATE
+           ===================================================================== */
+        const state = {
+            promptKey: 'garden',
+            tokens: tokenize(PROMPTS.garden),
+            head: 'syntax',
+            temperature: 1.0,
+            decay: 0.25,
+            hoveredIdx: -1,
+            pinnedIdx: -1,
+            weights: [],
+            nodes: []
+        };
+
+        /* =====================================================================
+           3. ATTENTION MATH (Simulated Multi-Head Logits + Softmax)
+           ===================================================================== */
+        function softmax(logits, temp) {
+            const t = Math.max(0.1, temp);
+            let maxL = -Infinity;
+            const scaled = logits.map(l => {
+                const v = l / t;
+                if (v > maxL) maxL = v;
+                return v;
+            });
+            const exps = scaled.map(v => Math.exp(v - maxL));
+            const sum = exps.reduce((a, b) => a + b, 0) || 1;
+            return exps.map(e => e / sum);
+        }
+
+        function computeAttentionMatrix() {
+            const tokens = state.tokens;
+            const n = tokens.length;
+            const head = state.head;
+            const decay = state.decay;
+            const matrix = [];
+
+            for (let i = 0; i < n; i++) {
+                const ti = cleanWord(tokens[i]);
+                const logits = [];
+
+                for (let j = 0; j < n; j++) {
+                    const tj = cleanWord(tokens[j]);
+                    const dist = Math.abs(i - j);
+                    let score = 0;
+
+                    if (head === 'syntax') {
+                        score = 2.6 - dist * 0.72;
+                        if (j === i - 1 || j === i + 1) score += 1.1;
+                        if (STOPWORDS.has(tj) && !STOPWORDS.has(ti) && j < i && dist <= 2) score += 0.9;
+                        if (CODE_KEYWORDS.has(ti) && CODE_KEYWORDS.has(tj)) score += 0.65;
+                    } else if (head === 'semantic') {
+                        const sameRoot = (ti.length > 2 && tj.length > 2 && (ti.slice(0, 3) === tj.slice(0, 3))) ? 2.4 : 0;
+                        const exact = (ti === tj && i !== j) ? 2.8 : 0;
+                        const sim = 1.0 - Math.abs(hashStr(ti) - hashStr(tj));
+                        score = exact + sameRoot + sim * 2.1 - (i === j ? 0.6 : 0);
+                        if (STOPWORDS.has(tj)) score -= 0.7;
+                    } else if (head === 'longrange') {
+                        const farBonus = dist >= Math.max(3, Math.floor(n * 0.35)) ? 1.8 : -0.4;
+                        const anchor = (j === 0 || j === n - 1) ? 0.95 : 0;
+                        const pairSim = Math.cos((hashStr(ti) - hashStr(tj)) * Math.PI * 2) * 1.1;
+                        score = farBonus + anchor + pairSim;
+                    } else if (head === 'next') {
+                        if (j > i) {
+                            score = -3.8;
+                        } else {
+                            score = 1.5 - (i - j) * 0.38;
+                            if (j === i) score += 1.2;
+                            if (!STOPWORDS.has(tj)) score += 0.95;
+                        }
+                    }
+
+                    score -= decay * dist * 0.65;
+                    logits.push(score);
+                }
+
+                matrix.push(softmax(logits, state.temperature));
+            }
+            state.weights = matrix;
+        }
+
+        function computeEntropy(probs) {
+            let h = 0;
+            for (const p of probs) {
+                if (p > 1e-9) h -= p * Math.log2(p);
+            }
+            return h;
+        }
+
+        function getFocusIndex() {
+            if (state.pinnedIdx >= 0 && state.pinnedIdx < state.tokens.length) return state.pinnedIdx;
+            if (state.hoveredIdx >= 0 && state.hoveredIdx < state.tokens.length) return state.hoveredIdx;
+            return state.tokens.length - 1;
+        }
+
+        /* =====================================================================
+           4. ARC VISUALIZER CANVAS — Warm Paper & Crisp Ink Diagram
+           ===================================================================== */
+        const arcCanvas = document.getElementById('arcCanvas');
+        const arcCtx = arcCanvas.getContext('2d');
+        let arcW = 0, arcH = 0;
+        let tokenRects = [];
+
+        function resizeArcCanvas() {
+            const rect = arcCanvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            arcW = rect.width;
+            arcH = rect.height;
+            arcCanvas.width = Math.floor(arcW * dpr);
+            arcCanvas.height = Math.floor(arcH * dpr);
+            arcCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        let animTime = 0;
+
+        function drawArcCanvas() {
+            arcCtx.clearRect(0, 0, arcW, arcH);
+            const tokens = state.tokens;
+            const n = tokens.length;
+            const meta = HEAD_META[state.head];
+            const [hr, hg, hb] = meta.rgb;
+
+            const padX = Math.max(40, Math.min(72, arcW * 0.065));
+            const span = Math.max(100, arcW - padX * 2);
+            const baseY = arcH - 60;
+            const focusIdx = getFocusIndex();
+            const isolating = (state.hoveredIdx >= 0 || state.pinnedIdx >= 0);
+
+            tokenRects = tokens.map((tok, i) => {
+                const x = n === 1 ? arcW / 2 : padX + (i / (n - 1)) * span;
+                return { x, y: baseY, tok, i };
+            });
+
+            // Hand-drawn ink baseline
+            arcCtx.strokeStyle = '#101B45';
+            arcCtx.lineWidth = 2;
+            arcCtx.beginPath();
+            arcCtx.moveTo(padX - 18, baseY);
+            arcCtx.lineTo(arcW - padX + 18, baseY);
+            arcCtx.stroke();
+
+            // Draw watercolor Bézier attention arcs
+            for (let i = 0; i < n; i++) {
+                const row = state.weights[i];
+                if (!row) continue;
+                for (let j = 0; j < n; j++) {
+                    if (i === j) continue;
+                    const w = row[j];
+                    if (w < 0.035) continue;
+
+                    const isOutgoing = (i === focusIdx);
+                    const isIncoming = (j === focusIdx);
+                    if (isolating && !isOutgoing && !isIncoming) continue;
+
+                    const p1 = tokenRects[i];
+                    const p2 = tokenRects[j];
+                    const dist = Math.abs(p2.x - p1.x);
+                    const archH = Math.min(baseY - 30, Math.max(36, dist * 0.48 + (i % 2) * 14));
+                    const midX = (p1.x + p2.x) * 0.5;
+                    const ctrlY = baseY - archH;
+
+                    const alpha = isolating
+                        ? Math.min(0.95, 0.28 + w * 1.4)
+                        : Math.min(0.72, 0.14 + w * 0.95);
+
+                    const lineColor = isIncoming && isolating
+                        ? `rgba(217, 83, 79, ${alpha})`
+                        : `rgba(${hr}, ${hg}, ${hb}, ${alpha})`;
+
+                    arcCtx.save();
+                    // Subtle soft watercolor halo stroke behind strong arcs
+                    if (w > 0.16 || (isolating && (isOutgoing || isIncoming))) {
+                        arcCtx.beginPath();
+                        arcCtx.moveTo(p1.x, baseY - 10);
+                        arcCtx.quadraticCurveTo(midX, ctrlY, p2.x, baseY - 10);
+                        arcCtx.strokeStyle = isIncoming && isolating
+                            ? `rgba(249, 191, 192, ${Math.min(0.75, alpha)})`
+                            : `rgba(${hr}, ${hg}, ${hb}, ${Math.min(0.22, alpha * 0.35)})`;
+                        arcCtx.lineWidth = 4 + w * 10;
+                        arcCtx.lineCap = 'round';
+                        arcCtx.stroke();
+                    }
+
+                    // Crisp foreground arc
+                    arcCtx.beginPath();
+                    arcCtx.moveTo(p1.x, baseY - 10);
+                    arcCtx.quadraticCurveTo(midX, ctrlY, p2.x, baseY - 10);
+                    arcCtx.strokeStyle = lineColor;
+                    arcCtx.lineWidth = 1.2 + w * (isolating ? 4.8 : 3.4);
+                    arcCtx.lineCap = 'round';
+                    arcCtx.stroke();
+
+                    // Travelling ink-rimmed pulse bead on strong outgoing arcs
+                    if (isOutgoing && w > 0.11) {
+                        const t = (animTime * (0.45 + w * 0.75) + j * 0.17) % 1;
+                        const bx = (1 - t) * (1 - t) * p1.x + 2 * (1 - t) * t * midX + t * t * p2.x;
+                        const by = (1 - t) * (1 - t) * (baseY - 10) + 2 * (1 - t) * t * ctrlY + t * t * (baseY - 10);
+                        arcCtx.fillStyle = '#FFE34D';
+                        arcCtx.strokeStyle = '#101B45';
+                        arcCtx.lineWidth = 1.4;
+                        arcCtx.beginPath();
+                        arcCtx.arc(bx, by, 3.3, 0, Math.PI * 2);
+                        arcCtx.fill();
+                        arcCtx.stroke();
+                    }
+                    arcCtx.restore();
+                }
+            }
+
+            // Draw token nodes & crisp navy-ink labels
+            arcCtx.font = '700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+            arcCtx.textAlign = 'center';
+            arcCtx.textBaseline = 'middle';
+
+            tokenRects.forEach((tr, i) => {
+                const isFocus = (i === focusIdx);
+                const isPinned = (i === state.pinnedIdx);
+                const label = tr.tok.length > 9 ? tr.tok.slice(0, 8) + '…' : tr.tok;
+
+                // Yellow marker pill behind focused/pinned label
+                const labelY = baseY + 23 + (n > 11 && i % 2 === 1 ? 16 : 0);
+                if (isFocus || isPinned) {
+                    const tw = Math.max(38, arcCtx.measureText(label).width + 12);
+                    arcCtx.fillStyle = isPinned ? '#FFE34D' : '#BFE9FD';
+                    arcCtx.strokeStyle = '#101B45';
+                    arcCtx.lineWidth = 1.5;
+                    arcCtx.beginPath();
+                    arcCtx.roundRect(tr.x - tw / 2, labelY - 10, tw, 20, 6);
+                    arcCtx.fill();
+                    arcCtx.stroke();
+                }
+
+                // Node circle
+                arcCtx.beginPath();
+                arcCtx.arc(tr.x, baseY, isFocus ? 7 : 4.8, 0, Math.PI * 2);
+                arcCtx.fillStyle = isPinned ? '#FFE34D' : (isFocus ? meta.color : '#FFFDF7');
+                arcCtx.fill();
+                arcCtx.strokeStyle = '#101B45';
+                arcCtx.lineWidth = isFocus ? 2.2 : 1.8;
+                arcCtx.stroke();
+
+                // Token label text
+                arcCtx.fillStyle = '#101B45';
+                arcCtx.fillText(label, tr.x, labelY);
+
+                // Index tag
+                arcCtx.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+                arcCtx.fillStyle = '#52608C';
+                arcCtx.fillText(`[${i}]`, tr.x, labelY + 14);
+                arcCtx.font = '700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+            });
+        }
+
+        function findNearestToken(clientX) {
+            const rect = arcCanvas.getBoundingClientRect();
+            const mx = clientX - rect.left;
+            let best = -1;
+            let bestDist = 40;
+            tokenRects.forEach((tr, i) => {
+                const d = Math.abs(tr.x - mx);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = i;
+                }
+            });
+            return best;
+        }
+
+        arcCanvas.addEventListener('pointermove', (e) => {
+            const idx = findNearestToken(e.clientX);
+            if (idx !== state.hoveredIdx) {
+                state.hoveredIdx = idx;
+                updateInspector();
+            }
+        });
+
+        arcCanvas.addEventListener('pointerleave', () => {
+            state.hoveredIdx = -1;
+            updateInspector();
+        });
+
+        arcCanvas.addEventListener('click', (e) => {
+            const idx = findNearestToken(e.clientX);
+            if (idx >= 0) {
+                state.pinnedIdx = (state.pinnedIdx === idx) ? -1 : idx;
+                document.getElementById('unpinBtn').style.display = state.pinnedIdx >= 0 ? 'inline-flex' : 'none';
+                document.getElementById('canvasHint').textContent = state.pinnedIdx >= 0
+                    ? `Pinned [${state.pinnedIdx}] "${state.tokens[state.pinnedIdx]}" • Click again to unpin`
+                    : 'Hover to inspect • Click any token to pin';
+                updateInspector();
+            }
+        });
+
+        document.getElementById('unpinBtn').addEventListener('click', () => {
+            state.pinnedIdx = -1;
+            document.getElementById('unpinBtn').style.display = 'none';
+            document.getElementById('canvasHint').textContent = 'Hover to inspect • Click any token to pin';
+            updateInspector();
+        });
+
+        /* =====================================================================
+           5. 2D TOKEN EMBEDDING CONSTELLATION CANVAS — Field Guide Style
+           ===================================================================== */
+        const cCanvas = document.getElementById('constellationCanvas');
+        const cCtx = cCanvas.getContext('2d');
+        let cW = 0, cH = 0;
+
+        function resizeConstellation() {
+            const rect = cCanvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            cW = rect.width;
+            cH = rect.height;
+            cCanvas.width = Math.floor(cW * dpr);
+            cCanvas.height = Math.floor(cH * dpr);
+            cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function initConstellationNodes() {
+            state.nodes = state.tokens.map((tok, i) => {
+                const a = (i / Math.max(1, state.tokens.length)) * Math.PI * 2;
+                const r = 0.32;
+                return {
+                    x: 0.5 + Math.cos(a) * r,
+                    y: 0.5 + Math.sin(a) * r,
+                    vx: 0,
+                    vy: 0,
+                    tok
+                };
+            });
+        }
+
+        function drawConstellation() {
+            cCtx.clearRect(0, 0, cW, cH);
+            const nodes = state.nodes;
+            const n = nodes.length;
+            const meta = HEAD_META[state.head];
+            const [hr, hg, hb] = meta.rgb;
+            const focusIdx = getFocusIndex();
+
+            // Compass-style dashed ink polar rings
+            cCtx.save();
+            cCtx.setLineDash([4, 4]);
+            cCtx.strokeStyle = 'rgba(16, 27, 69, 0.16)';
+            cCtx.lineWidth = 1.2;
+            [0.2, 0.36].forEach(r => {
+                cCtx.beginPath();
+                cCtx.arc(cW / 2, cH / 2, Math.min(cW, cH) * r, 0, Math.PI * 2);
+                cCtx.stroke();
+            });
+            cCtx.restore();
+
+            // Physics: gently cluster tokens based on current attention weights
+            for (let i = 0; i < n; i++) {
+                const ni = nodes[i];
+                let fx = (0.5 - ni.x) * 0.012;
+                let fy = (0.5 - ni.y) * 0.012;
+
+                for (let j = 0; j < n; j++) {
+                    if (i === j) continue;
+                    const nj = nodes[j];
+                    const dx = nj.x - ni.x;
+                    const dy = nj.y - ni.y;
+                    const d = Math.hypot(dx, dy) + 0.001;
+                    const w = state.weights[i]?.[j] || 0;
+
+                    if (d < 0.17) {
+                        const rep = (0.17 - d) * 0.06;
+                        fx -= (dx / d) * rep;
+                        fy -= (dy / d) * rep;
+                    }
+                    fx += dx * w * 0.04;
+                    fy += dy * w * 0.04;
+                }
+
+                ni.vx = (ni.vx + fx + Math.sin(animTime * 0.6 + i) * 0.00016) * 0.86;
+                ni.vy = (ni.vy + fy + Math.cos(animTime * 0.5 + i * 1.3) * 0.00016) * 0.86;
+                ni.x = Math.max(0.11, Math.min(0.89, ni.x + ni.vx));
+                ni.y = Math.max(0.11, Math.min(0.89, ni.y + ni.vy));
+            }
+
+            // Connecting relationship edges
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    const w = Math.max(state.weights[i]?.[j] || 0, state.weights[j]?.[i] || 0);
+                    if (w < 0.11) continue;
+                    const p1 = nodes[i], p2 = nodes[j];
+                    const isFocusEdge = (i === focusIdx || j === focusIdx);
+                    cCtx.strokeStyle = isFocusEdge
+                        ? `rgba(${hr}, ${hg}, ${hb}, ${Math.min(0.9, 0.3 + w * 1.1)})`
+                        : `rgba(16, 27, 69, ${Math.min(0.32, w * 0.45)})`;
+                    cCtx.lineWidth = isFocusEdge ? 2.1 : 1.0;
+                    cCtx.beginPath();
+                    cCtx.moveTo(p1.x * cW, p1.y * cH);
+                    cCtx.lineTo(p2.x * cW, p2.y * cH);
+                    cCtx.stroke();
+                }
+            }
+
+            // Draw nodes with crisp navy ink outlines
+            cCtx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+            cCtx.textAlign = 'center';
+            nodes.forEach((nd, i) => {
+                const x = nd.x * cW;
+                const y = nd.y * cH;
+                const isFocus = (i === focusIdx);
+
+                if (isFocus) {
+                    cCtx.fillStyle = '#FFE34D';
+                    cCtx.beginPath();
+                    cCtx.arc(x, y, 10, 0, Math.PI * 2);
+                    cCtx.fill();
+                }
+
+                cCtx.beginPath();
+                cCtx.arc(x, y, isFocus ? 6.2 : 4.2, 0, Math.PI * 2);
+                cCtx.fillStyle = isFocus ? meta.color : '#FFFFFF';
+                cCtx.fill();
+                cCtx.strokeStyle = '#101B45';
+                cCtx.lineWidth = isFocus ? 2.1 : 1.6;
+                cCtx.stroke();
+
+                cCtx.fillStyle = '#101B45';
+                cCtx.fillText(nd.tok.slice(0, 7), x, y - 12);
+            });
+        }
+
+        /* =====================================================================
+           6. INSPECTOR TELEMETRY & ENTROPY UI
+           ===================================================================== */
+        function updateInspector() {
+            const idx = getFocusIndex();
+            const tok = state.tokens[idx] || '—';
+            const row = state.weights[idx] || [];
+            const meta = HEAD_META[state.head];
+
+            document.getElementById('focusTokenBadge').textContent = `FOCUS: [${idx}] "${tok}"`;
+            document.getElementById('distTempLabel').textContent = state.temperature.toFixed(2);
+
+            const H = computeEntropy(row);
+            const maxH = Math.log2(Math.max(2, state.tokens.length));
+            const ratio = Math.min(1, H / maxH);
+
+            document.getElementById('entropyValue').innerHTML = `${H.toFixed(2)} <span style="font-size: 13px; color: var(--ink-muted); font-family: var(--font-mono);">bits</span>`;
+            document.getElementById('maxEntropyLabel').textContent = `Max: ${maxH.toFixed(2)}`;
+            document.getElementById('entropyBar').style.width = `${Math.min(100, ratio * 100)}%`;
+
+            const statusEl = document.getElementById('entropyStatus');
+            if (ratio >= 0.72) {
+                statusEl.textContent = 'High Entropy (Spread)';
+                statusEl.classList.add('high');
+            } else {
+                statusEl.textContent = ratio <= 0.35 ? 'Peaky (Confident)' : 'Balanced Focus';
+                statusEl.classList.remove('high');
+            }
+
+            const ranked = row.map((w, j) => ({ j, tok: state.tokens[j], w }))
+                              .sort((a, b) => b.w - a.w);
+            const top3 = ranked.slice(0, 3);
+            const topEl = document.getElementById('topTargetsList');
+            topEl.innerHTML = top3.map(item => `
+                <div class="bar-row">
+                    <span class="bar-tok" title="${item.tok}">[${item.j}] ${item.tok}</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width:${(item.w * 100).toFixed(1)}%; background:${meta.color};"></div>
+                    </div>
+                    <span class="bar-val">${(item.w * 100).toFixed(1)}%</span>
+                </div>
+            `).join('');
+
+            const top4 = ranked.slice(0, 4);
+            const nextEl = document.getElementById('nextTokenBars');
+            nextEl.innerHTML = top4.map((item, rank) => {
+                const col = rank === 0 ? '#159447' : (rank === 1 ? '#287FD0' : '#7B61FF');
+                return `
+                    <div class="bar-row">
+                        <span class="bar-tok">${item.tok}</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width:${(item.w * 100).toFixed(1)}%; background:${col};"></div>
+                        </div>
+                        <span class="bar-val">${item.w.toFixed(3)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =====================================================================
+           7. CONTROLS, PROMPT SWITCHING & JSON EXPORT
+           ===================================================================== */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        function setPromptText(text) {
+            state.tokens = tokenize(text);
+            state.pinnedIdx = -1;
+            state.hoveredIdx = -1;
+            document.getElementById('unpinBtn').style.display = 'none';
+            document.getElementById('customPromptInput').value = state.tokens.join(' ');
+            initConstellationNodes();
+            computeAttentionMatrix();
+            updateInspector();
+        }
+
+        document.querySelectorAll('.prompt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.prompt-btn').forEach(b => b.classList.remove('active-gold'));
+                btn.classList.add('active-gold');
+                state.promptKey = btn.dataset.prompt;
+                setPromptText(PROMPTS[state.promptKey]);
+            });
+        });
+
+        document.getElementById('applyPromptBtn').addEventListener('click', () => {
+            const val = document.getElementById('customPromptInput').value.trim();
+            if (val) {
+                document.querySelectorAll('.prompt-btn').forEach(b => b.classList.remove('active-gold'));
+                setPromptText(val);
+                showToast(`Tokenized ${state.tokens.length} tokens`);
+            }
+        });
+
+        document.getElementById('customPromptInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('applyPromptBtn').click();
+            }
+        });
+
+        document.querySelectorAll('.head-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const h = btn.dataset.head;
+                state.head = h;
+                document.querySelectorAll('.head-btn').forEach(b => {
+                    b.classList.remove('active-mint', 'active-lavender', 'active-coral', 'active-electric');
+                });
+                const meta = HEAD_META[h];
+                btn.classList.add(meta.btnClass);
+                document.getElementById('headBadge').textContent = meta.label;
+                computeAttentionMatrix();
+                updateInspector();
+            });
+        });
+
+        document.getElementById('tempSlider').addEventListener('input', (e) => {
+            state.temperature = Number(e.target.value);
+            document.getElementById('tempVal').textContent = state.temperature.toFixed(2);
+            computeAttentionMatrix();
+            updateInspector();
+        });
+
+        document.getElementById('decaySlider').addEventListener('input', (e) => {
+            state.decay = Number(e.target.value);
+            document.getElementById('decayVal').textContent = state.decay.toFixed(2);
+            computeAttentionMatrix();
+            updateInspector();
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+            const focusIdx = getFocusIndex();
+            const snapshot = {
+                app: 'Latent Space Loom',
+                theme: 'Brent Infographic Skill v2.0',
+                head: state.head,
+                temperature: state.temperature,
+                decay: state.decay,
+                focus_token: { index: focusIdx, text: state.tokens[focusIdx] },
+                focus_entropy_bits: Number(computeEntropy(state.weights[focusIdx] || []).toFixed(4)),
+                tokens: state.tokens,
+                attention_matrix: state.weights.map(row => row.map(v => Number(v.toFixed(4))))
+            };
+            const json = JSON.stringify(snapshot, null, 2);
+
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = json;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Copied token-attention JSON to clipboard!');
+            } catch (err) {
+                showToast('Clipboard copy unavailable.');
+            }
+        });
+
+        /* =====================================================================
+           8. 60FPS ANIMATION LOOP
+           ===================================================================== */
+        function loop() {
+            animTime += 0.016;
+            drawArcCanvas();
+            drawConstellation();
+            requestAnimationFrame(loop);
+        }
+
+        /* =====================================================================
+           9. EXPLANATION BUBBLES (Viewport-Clamped Sky-Blue Field-Guide Popovers)
+           ===================================================================== */
+        const HELP_CONTENT = {
+            brand: {
+                title: 'What does "Latent Space Loom" mean?',
+                body: 'A poetic metaphor pairing AI and textiles: "Latent Space" is the hidden map of word coordinates (shown in the 2D Embedding Constellation), and a "Loom" weaves weighted threads of self-attention (shown as Bézier arcs) across tokens to turn separate words into a coherent thought.'
+            },
+            prompts: {
+                title: 'Prompts & Token Limit',
+                body: 'Choose a preset sentence or type your own and press Enter / Tokenize. Inputs split on whitespace and cap at 16 tokens so the arc diagram and constellation stay crisp and legible.'
+            },
+            'head-syntax': {
+                title: 'H0: Syntax / Positional Head',
+                body: 'Models local grammatical structure by favoring adjacent tokens, nearby function words (like "the" or "of"), and matching code keywords.'
+            },
+            'head-semantic': {
+                title: 'H1: Semantic Echo Head',
+                body: 'Highlights conceptual echoes—attending to repeated words, shared word stems, and tokens with similar simulated embedding vectors.'
+            },
+            'head-longrange': {
+                title: 'H2: Long-Range Reference Head',
+                body: 'Links distant entities, callbacks, and sentence anchors across long spans so context from the start of a sequence informs the end.'
+            },
+            'head-next': {
+                title: 'H3: Next-Token Focus Head',
+                body: 'Applies a causal lookback mask (ignoring future tokens) and weights recent salient content tokens most relevant for predicting what comes next.'
+            },
+            temp: {
+                title: 'Softmax Temperature (τ)',
+                body: 'Divides attention logits before softmax. Low τ (< 1.0) produces sharper, peaky focus on the strongest match; high τ (> 1.0) flattens weights for broader, exploratory attention.'
+            },
+            decay: {
+                title: 'Context Decay',
+                body: 'Controls how strongly token distance attenuates attention scores. Higher decay penalizes far-away tokens so older context fades faster.'
+            },
+            tokens: {
+                title: 'Token Strip & Pinning',
+                body: 'Hover any token along the baseline to isolate its incoming (coral) and outgoing arcs. Click a token to pin it in place while adjusting sliders or heads; click again to unpin.'
+            },
+            arcs: {
+                title: 'Bézier Attention Arcs',
+                body: 'Each curved arc shows directed attention between tokens. Arc thickness and saturation encode the attention weight, while curve height reflects token distance across the sequence.'
+            },
+            entropy: {
+                title: 'Shannon Entropy (bits)',
+                body: 'Computed as H = -Σ p log₂(p) over the focused token’s attention row. Low entropy (near 0) means confident, concentrated focus; high entropy (near log₂N) means spread-out, uncertain attention.'
+            },
+            probs: {
+                title: 'Softmax Probability Bars',
+                body: 'Normalized attention weights produced by softmax—every row sums to 100%. These bars rank the strongest attended targets and candidate weights for the focused token.'
+            },
+            constellation: {
+                title: '2D Embedding Constellation',
+                body: 'A live 2D projection of tokens pulling together based on current attention weights and simulated cosine similarity, forming dynamic clusters as you switch heads.'
+            },
+            export: {
+                title: 'Copy JSON State',
+                body: 'Copies a complete JSON snapshot to your clipboard including the token list, active head, temperature, decay, focused token entropy (bits), and full N×N attention matrix.'
+            }
+        };
+
+        const popoverEl = document.getElementById('loomPopover');
+        const popoverTitleEl = document.getElementById('popoverTitle');
+        const popoverBodyEl = document.getElementById('popoverBody');
+        const popoverArrowEl = document.getElementById('popoverArrow');
+        const toggleHintsBtn = document.getElementById('toggleHintsBtn');
+
+        let activeBadge = null;
+        let pinnedPopover = false;
+        let hintsVisible = true;
+
+        function positionPopover(badge) {
+            const rect = badge.getBoundingClientRect();
+            const margin = 10;
+            popoverEl.style.left = '0px';
+            popoverEl.style.top = '0px';
+            const pRect = popoverEl.getBoundingClientRect();
+
+            let placement = 'bottom';
+            let top = rect.bottom + 10;
+            if (top + pRect.height + margin > window.innerHeight) {
+                placement = 'top';
+                top = rect.top - pRect.height - 10;
+            }
+            top = Math.max(margin, Math.min(window.innerHeight - pRect.height - margin, top));
+
+            const badgeCenterX = rect.left + rect.width / 2;
+            let left = badgeCenterX - pRect.width / 2;
+            left = Math.max(margin, Math.min(window.innerWidth - pRect.width - margin, left));
+
+            const arrowLeft = Math.max(12, Math.min(pRect.width - 22, badgeCenterX - left - 5));
+            popoverEl.dataset.placement = placement;
+            popoverEl.style.left = `${Math.round(left)}px`;
+            popoverEl.style.top = `${Math.round(top)}px`;
+            popoverArrowEl.style.left = `${Math.round(arrowLeft)}px`;
+        }
+
+        function showPopover(badge, pin = false) {
+            if (!hintsVisible) return;
+            const info = HELP_CONTENT[badge.dataset.help];
+            if (!info) return;
+
+            if (activeBadge && activeBadge !== badge) activeBadge.classList.remove('active');
+            activeBadge = badge;
+            pinnedPopover = pin;
+            badge.classList.add('active');
+
+            popoverTitleEl.textContent = info.title;
+            popoverBodyEl.textContent = info.body;
+            popoverEl.classList.add('visible');
+            popoverEl.setAttribute('aria-hidden', 'false');
+            positionPopover(badge);
+        }
+
+        function hidePopover(force = false) {
+            if (!force && pinnedPopover) return;
+            if (activeBadge) {
+                activeBadge.classList.remove('active');
+                activeBadge = null;
+            }
+            pinnedPopover = false;
+            popoverEl.classList.remove('visible');
+            popoverEl.setAttribute('aria-hidden', 'true');
+        }
+
+        function bindInfoBadges() {
+            document.querySelectorAll('.info-badge').forEach(badge => {
+                badge.addEventListener('pointerenter', () => {
+                    if (!pinnedPopover) showPopover(badge, false);
+                });
+                badge.addEventListener('pointerleave', () => {
+                    if (!pinnedPopover) hidePopover(true);
+                });
+                badge.addEventListener('focus', () => {
+                    if (!pinnedPopover) showPopover(badge, false);
+                });
+                badge.addEventListener('blur', () => {
+                    if (!pinnedPopover) hidePopover(true);
+                });
+                badge.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (pinnedPopover && activeBadge === badge) hidePopover(true);
+                    else showPopover(badge, true);
+                });
+                badge.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (pinnedPopover && activeBadge === badge) hidePopover(true);
+                        else showPopover(badge, true);
+                    }
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (pinnedPopover && !e.target.closest('.info-badge') && !e.target.closest('#loomPopover')) {
+                    hidePopover(true);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') hidePopover(true);
+            });
+
+            toggleHintsBtn.addEventListener('click', () => {
+                hintsVisible = !hintsVisible;
+                document.body.classList.toggle('hints-hidden', !hintsVisible);
+                toggleHintsBtn.textContent = hintsVisible ? 'Show Hints' : 'Hide Hints';
+                toggleHintsBtn.classList.toggle('active-yellow', hintsVisible);
+                if (!hintsVisible) hidePopover(true);
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            resizeArcCanvas();
+            resizeConstellation();
+            if (activeBadge && popoverEl.classList.contains('visible')) {
+                positionPopover(activeBadge);
+            }
+        });
+
+        window.onload = function () {
+            document.getElementById('customPromptInput').value = PROMPTS.garden;
+            resizeArcCanvas();
+            resizeConstellation();
+            initConstellationNodes();
+            computeAttentionMatrix();
+            updateInspector();
+            bindInfoBadges();
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>
