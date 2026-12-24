@@ -760,6 +760,43 @@
             font-weight: 800;
         }
 
+        /* Deep dive: four reference cards below the workspace */
+        .meaning-subpanel.gold { background: #FFE3A0; }
+        .meaning-subpanel.mint { background: #C9F0CB; }
+        .meaning-subpanel.coral { background: #F9BFC0; }
+
+        .meaning-subpanel ul {
+            margin: 6px 0 0;
+            padding-left: 17px;
+            font-size: 12.5px;
+            line-height: 1.48;
+        }
+
+        .meaning-subpanel li + li { margin-top: 5px; }
+
+        .meaning-subpanel code {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+        }
+
+        .color-ramp {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 9px;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .ramp-bar {
+            flex: 1;
+            height: 12px;
+            border: 1.6px solid #101B45;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #287FD0, #FFFDF7, #D9534F);
+        }
+
         /* =====================================================================
            EXPLANATION BUBBLES / INFO BADGES
            ===================================================================== */
@@ -1105,6 +1142,72 @@
                 </div>
             </section>
         </main>
+
+        <!-- Deep dive: heads, arcs, other diagrams, red vs. blue -->
+        <section class="meaning-card" id="deep-dive" aria-labelledby="deepDiveTitle">
+            <div class="meaning-header">
+                <h2 class="meaning-title" id="deepDiveTitle">
+                    <span class="marker-highlight">Deep Dive: What You&rsquo;re Actually Looking At</span>
+                </h2>
+                <span class="meaning-pill" style="background: #BFE9FD;">Reference</span>
+            </div>
+            <p class="meaning-intro">
+                How this sandbox connects to real transformer models:
+            </p>
+            <div class="meaning-grid">
+                <div class="meaning-subpanel gold">
+                    <div>
+                        <h3>1. Why Do Models Have 8, 18, or 32 Heads?</h3>
+                        <p>Each transformer layer runs that many <strong>parallel &ldquo;spotlights&rdquo;</strong> over the same tokens at the same time.</p>
+                        <ul>
+                            <li><strong>Splitting the budget:</strong> A model divides its hidden width (<code>d_model</code>) across its heads, so each can track a different pattern. T5-Small uses <code>512 / 8 = 64</code> dimensions per head.</li>
+                            <li><strong>Real vs. simulated:</strong> Nobody labels real heads &ldquo;Syntax&rdquo; or &ldquo;Semantic Echo.&rdquo; Each one learns its own <strong>Query (Q), Key (K), and Value (V)</strong> matrices from data. The head outputs are then joined and projected together.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="meaning-subpanel skyblue">
+                    <div>
+                        <h3>2. Reading the Self-Attention Arcs</h3>
+                        <p>Each arc is one <strong>attention weight</strong> between two tokens. Hover or pin a token to isolate its arcs.</p>
+                        <ul>
+                            <li><strong>Thickness and opacity = weight:</strong> Thick, solid arcs carry most of the context. Weights under 3.5% are not drawn.</li>
+                            <li><strong>Outgoing weights sum to 100%:</strong> That is what softmax does. Many faint arcs mean high entropy (diffuse); one thick arc means low entropy (peaky).</li>
+                            <li><strong>Attention to itself:</strong> A token can also attend to itself. No arc is drawn for that, so the visible arcs can add up to less than 100%.</li>
+                            <li><strong>Looking both ways vs. backward:</strong> H0&ndash;H2 look left <em>and</em> right, like BERT or the T5 encoder. H3 imitates GPT and Llama, which cannot see future tokens. Here future tokens get a strong penalty; real decoders block them completely.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="meaning-subpanel mint">
+                    <div>
+                        <h3>3. Other Useful Diagrams</h3>
+                        <p>Interpretability tools use other views alongside arcs:</p>
+                        <ul>
+                            <li><strong>Attention heatmap (<em>N &times; N</em>):</strong> Rows are the tokens doing the looking, columns are the tokens looked at, and cell color shows the weight. It stays readable on long prompts, where arcs overlap.</li>
+                            <li><strong>Q / K / V diagram:</strong> Shows each vector splitting into Query, Key, and Value, then <code>softmax(QK<sup>T</sup> / &radic;d<sub>k</sub>) &middot; V</code>.</li>
+                            <li><strong>Logit lens plot:</strong> Shows how the predicted next token changes and sharpens from the early layers to the final output.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="meaning-subpanel coral">
+                    <div style="flex: 1;">
+                        <h3>4. What &ldquo;Red vs. Blue&rdquo; Means</h3>
+                        <p>Color means different things in different diagrams:</p>
+                        <ul>
+                            <li><strong>In this sandbox, color is a label:</strong> green = H0, violet = H1, coral red = H2, blue = H3. When you hover or pin a token, coral red also marks its <em>incoming</em> arcs. Color never means negative, because softmax weights are never below 0.</li>
+                            <li><strong>In many interpretability plots, color is a sign:</strong> red usually means a part of the model pushes a score <em>up</em>, and blue means it pushes the score <em>down</em>. Check the legend, since some tools reverse this.</li>
+                        </ul>
+                        <div class="color-ramp">
+                            <span>&minus; Suppress</span>
+                            <div class="ramp-bar" aria-hidden="true"></div>
+                            <span>+ Boost</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 
     <div id="toast" class="toast">Copied token-attention JSON to clipboard!</div>
